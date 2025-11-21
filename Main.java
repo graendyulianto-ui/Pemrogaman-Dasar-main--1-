@@ -7,10 +7,12 @@ public class Main {
     static ArrayList<Kelas> daftarKelasAktif = new ArrayList<>();
     static ArrayList<Siswa> databaseSiswa = new ArrayList<>();
     static ArrayList<Transaksi> riwayatTransaksi = new ArrayList<>();
+    static ArrayList<Kelas> daftarSemuaKelas = new ArrayList<>();
     static Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
         tambahDataDummy();
+        daftarSemuaKelas.addAll(daftarKelasTersedia);
         int pilihan = 0;
 
         System.out.println("=== SISTEM MANAJEMEN KURSUS XYZ ===");
@@ -25,13 +27,16 @@ public class Main {
             System.out.println(" 5. Lihat Riwayat Transaksi         ");
             System.out.println(" 6. Lihat Daftar Semua Siswa        ");
             System.out.println(" 7. Lihat Daftar Siswa per Kelas    ");
-            System.out.println(" 8. Keluar                          ");
-            System.out.print("   Pilih menu (1-8): ");
+            System.out.println(" 8. Tambah kelas                    ");
+            System.out.println(" 9. Nonaktifkan Kelas               ");
+            System.out.println(" 10. Keluar                         ");
+
+            System.out.print("   Pilih menu (1-10): ");
 
             try {
                 pilihan = scanner.nextInt();
             } catch (InputMismatchException e) {
-                System.out.println("Input tidak valid! Masukkan angka 1-8.");
+                System.out.println("Input tidak valid! Masukkan angka 1-10.");
                 pilihan = 0;    
             } finally {
                 scanner.nextLine();
@@ -45,13 +50,15 @@ public class Main {
                 case 5 -> lihatRiwayatTransaksi();
                 case 6 -> lihatDaftarSemuaSiswa();
                 case 7 -> lihatDaftarSiswaPerKelas();
-                case 8 -> System.out.println("\nTerima kasih telah menggunakan sistem ini. Sampai jumpa!");
+                case 8 -> tambahKelasBaru();
+                case 9 -> nonaktifkanKelas();
+                case 10 -> System.out.println("\nTerima kasih telah menggunakan sistem ini. Sampai jumpa!");
                 default -> {
-                    if (pilihan != 0) System.out.println("Pilihan tidak valid. Silakan pilih 1-8.");
+                    if (pilihan != 0) System.out.println("Pilihan tidak valid. Silakan pilih 1-10.");
                 }
             }
             System.out.println();
-        } while (pilihan != 8);
+        } while (pilihan != 10);
 
         scanner.close();
     }
@@ -308,4 +315,80 @@ public class Main {
         }
         return null;
     }
+
+    public static void tambahKelasBaru() {
+        System.out.println("\n=== TAMBAH KELAS BARU ===");
+        System.out.print("Kode Kelas (contoh: FIS-02): ");
+        String kode = scanner.nextLine().trim().toUpperCase();
+
+        // Cek apakah kode sudah ada
+        for (Kelas k : daftarSemuaKelas) {
+            if (k.getKodeKelas().equalsIgnoreCase(kode)) {
+                System.out.println("Kode kelas sudah digunakan!");
+                return;
+            }
+        }
+
+        System.out.print("Nama Kelas       : ");
+        String nama = scanner.nextLine();
+        System.out.print("Nama Pengajar    : ");
+        String pengajar = scanner.nextLine();
+        
+        double harga = 0;
+        boolean valid = false;
+        while (!valid) {
+            try {
+                System.out.print("Harga Kelas (Rp) : ");
+                harga = scanner.nextDouble();
+                scanner.nextLine();
+                if (harga > 0) valid = true;
+                else System.out.println("Harga harus lebih dari 0!");
+            } catch (Exception e) {
+                System.out.println("Input harus angka!");
+                scanner.nextLine();
+            }
+        }
+
+        Kelas kelasBaru = new Kelas(kode, nama, pengajar, harga);
+        daftarSemuaKelas.add(kelasBaru);
+        daftarKelasTersedia.add(kelasBaru);
+
+        System.out.println("\nKelas berhasil ditambahkan dan sudah aktif untuk pendaftaran!");
+    }
+
+    public static void nonaktifkanKelas() {
+        System.out.println("\n=== NONAKTIFKAN KELAS ===");
+        if (daftarKelasTersedia.isEmpty()) {
+            System.out.println("Tidak ada kelas aktif saat ini.");
+            return;
+        }
+
+        tampilkanDaftarKelas();
+        System.out.print("\nMasukkan Kode Kelas yang ingin dinonaktifkan: ");
+        String kode = scanner.nextLine().trim().toUpperCase();
+
+        Kelas target = null;
+        for (Kelas k : daftarKelasTersedia) {
+            if (k.getKodeKelas().equalsIgnoreCase(kode)) {
+                target = k;
+                break;
+            }
+        }
+
+        if (target == null) {
+            System.out.println("Kelas tidak ditemukan atau sudah tidak aktif.");
+            return;
+        }
+
+        if (!target.getDaftarSiswa().isEmpty()) {
+            System.out.println("GAGAL! Kelas ini masih memiliki " + target.getDaftarSiswa().size() + " siswa.");
+            System.out.println("Kosongkan kelas terlebih dahulu.");
+            return;
+        }
+
+        daftarKelasTersedia.remove(target);
+        System.out.println("Kelas \"" + target.getNamaKelas() + "\" berhasil dinonaktifkan.");
+        System.out.println("Kelas tidak akan muncul lagi untuk pendaftaran baru.");
+    }
 }
+
